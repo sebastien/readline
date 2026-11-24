@@ -498,6 +498,7 @@ func Complete(h *Sources, forward, filter bool, maxLines int, regex *regexp.Rege
 
 	compLines := make([]completion.Candidate, 0, capHint)
 	seen := make(map[string]bool, capHint)
+	described, _ := history.(interface{ Description(int) string })
 
 	// Set up iteration clauses
 	var (
@@ -550,6 +551,11 @@ func Complete(h *Sources, forward, filter bool, maxLines int, regex *regexp.Rege
 		indexStr := strconv.Itoa(histPos)
 		pad := strings.Repeat(" ", len(strconv.Itoa(history.Len()))-len(indexStr))
 		display = fmt.Sprintf("%s%s %s%s", color.Dim, indexStr+pad, color.DimReset, display)
+		if described != nil {
+			if description := described.Description(histPos); description != "" {
+				display = color.Dim + description + color.DimReset + "  " + display
+			}
+		}
 
 		value := completion.Candidate{
 			Display: display,

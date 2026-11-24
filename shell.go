@@ -61,6 +61,9 @@ type Shell struct {
 	// they are inserted into the input buffer.
 	PasteTransformer func(text string) string
 
+	// HistorySearchLabel supplies the history search prompt label.
+	HistorySearchLabel func() string
+
 	// Completer is a function that produces completions.
 	// It takes the readline line ([]rune) and cursor pos as parameters,
 	// and returns completions with their associated metadata/settings.

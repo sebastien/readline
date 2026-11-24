@@ -105,6 +105,18 @@ func (e *Engine) UpdateIsearch() {
 	}
 }
 
+func (e *Engine) UpdateHistorySearch(update func(), label func() string) {
+	if e.keymap.Local() != keymap.Isearch || !e.isearchReplaceLine {
+		return
+	}
+	e.cancelCompletedLine()
+	update()
+	e.line.Set([]rune(e.isearchStartBuf)...)
+	e.cursor.Set(e.isearchStartCursor)
+	e.isearchName = label()
+	// The Readline loop calls UpdateIsearch after the widget returns.
+}
+
 // NonIsearchStart starts a non-incremental, fake search mode:
 // it does not produce or tries to match against completions,
 // but uses a minibuffer similarly to incremental search mode.

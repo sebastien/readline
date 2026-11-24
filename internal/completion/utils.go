@@ -27,7 +27,9 @@ func (e *Engine) prepare(completions Values) {
 	e.prefix = ""
 	e.groups = make([]*group, 0)
 
-	e.setPrefix(completions)
+	if e.keymap.Local() != keymap.Isearch || !e.isearchReplaceLine {
+		e.setPrefix(completions)
+	}
 	e.setSuffix(completions)
 	e.generate(completions)
 }

@@ -213,6 +213,19 @@ func (rl *Shell) RefreshCompletions() {
 	rl.Keys.RequestRefresh()
 }
 
+// UpdateHistorySearch changes the history source's view and refreshes the
+// results in place. Call it from an editor widget; it ignores other menus.
+func (rl *Shell) UpdateHistorySearch(update func()) {
+	rl.completer.UpdateHistorySearch(update, rl.historySearchLabel)
+}
+
+func (rl *Shell) historySearchLabel() string {
+	if rl.HistorySearchLabel != nil {
+		return rl.HistorySearchLabel()
+	}
+	return rl.History.Name()
+}
+
 //
 // Utilities --------------------------------------------------------------------------
 //
@@ -286,8 +299,8 @@ func (rl *Shell) historyCompletion(forward, filterLine, substring bool) {
 		}
 
 		if substring {
+			rl.completer.IsearchStart(rl.historySearchLabel(), true, true)
 			rl.completer.GenerateWith(completer)
-			rl.completer.IsearchStart(rl.History.Name(), true, true)
 		} else {
 			rl.startMenuComplete(completer)
 			rl.completer.AutocompleteForce()
