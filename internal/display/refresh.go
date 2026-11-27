@@ -24,6 +24,7 @@ func (e *Engine) Refresh() {
 
 	// 1. Preparation & Coordinates
 	term.WriteString(term.HideCursor)
+	e.ClearFooter()
 	// Go back to the first column, and if the primary prompt
 	// was not printed yet, back up to the line's beginning row.
 	term.MoveCursorBackwards(term.GetWidth())
@@ -96,6 +97,7 @@ func (e *Engine) Refresh() {
 	term.MoveCursorBackwards(term.GetWidth())
 	term.MoveCursorForwards(e.cursorCol)
 
+	e.renderFooter()
 	term.WriteString(term.ShowCursor)
 }
 

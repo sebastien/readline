@@ -44,6 +44,7 @@ const (
 	prefillEnvVar      = "READLINE_PTY_PREFILL"
 	noProbeEnvVar      = "READLINE_PTY_NOPROBE"
 	hintProviderEnvVar = "READLINE_PTY_HINTPROVIDER"
+	footerEnvVar       = "READLINE_PTY_FOOTER"
 	transientEnvVar    = "READLINE_PTY_TRANSIENT"
 	asyncMSEnvVar      = "READLINE_PTY_ASYNC_MS"
 	asyncCompEnvVar    = "READLINE_PTY_ASYNCCOMP"
@@ -87,6 +88,14 @@ func runPTYChild() {
 			}
 
 			return []rune("HINT:" + string(line))
+		})
+	}
+	if os.Getenv(footerEnvVar) == "1" {
+		rl.Display.SetFooter(func(line []rune, cursor int) string {
+			if cursor == 0 {
+				return ""
+			}
+			return "FOOTER:" + string(line[:cursor])
 		})
 	}
 
@@ -206,6 +215,7 @@ type consoleConfig struct {
 	// hintProvider registers a passive hint provider in the child that echoes
 	// the current line as "HINT:<line>".
 	hintProvider bool
+	footer       bool
 	// transient, if non-empty, seeds a transient (async status) hint in the
 	// child before the read loop starts.
 	transient string
@@ -259,6 +269,9 @@ func startConsole(t *testing.T, cfg consoleConfig) *console {
 
 	if cfg.hintProvider {
 		cmd.Env = append(cmd.Env, hintProviderEnvVar+"=1")
+	}
+	if cfg.footer {
+		cmd.Env = append(cmd.Env, footerEnvVar+"=1")
 	}
 
 	if cfg.transient != "" {

@@ -23,6 +23,8 @@ var (
 type Engine struct {
 	// Operating parameters
 	highlighter    func(line []rune) string
+	footer         func(line []rune, cursor int) string
+	footerRow      int
 	startCols      int
 	startRows      int
 	lineCol        int
@@ -186,6 +188,7 @@ func (e *Engine) AcceptLineEcho(echo string) {
 	term.BeginBuffer()
 	defer term.EndBuffer()
 
+	e.ClearFooter()
 	e.CursorToLineStart()
 
 	e.computeCoordinates(false)
@@ -239,6 +242,7 @@ func (e *Engine) CursorToLineStart() {
 // This function should only be called when the cursor
 // is on its "cursor" position on the input line.
 func (e *Engine) CursorBelowLine() {
+	e.ClearFooter()
 	term.MoveCursorUp(e.cursorRow)
 	term.MoveCursorDown(e.lineRows)
 	term.WriteString(term.NewlineReturn)

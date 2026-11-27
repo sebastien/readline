@@ -70,6 +70,7 @@ func (rl *Shell) Readline() (string, error) {
 	rl.Display.PrintPrimaryPrompt()
 	defer rl.Display.RefreshTransient()
 	defer term.WriteString(keymap.CursorStyle("default").String())
+	defer rl.Display.ClearFooter()
 
 	rl.init()
 
