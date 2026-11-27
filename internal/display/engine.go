@@ -24,6 +24,7 @@ type Engine struct {
 	// Operating parameters
 	highlighter    func(line []rune) string
 	footer         func(line []rune, cursor int) string
+	footerStyle    string
 	footerRow      int
 	startCols      int
 	startRows      int

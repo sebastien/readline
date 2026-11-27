@@ -3,6 +3,7 @@ package display
 import (
 	"os"
 
+	"github.com/reeflective/readline/internal/color"
 	"github.com/reeflective/readline/internal/term"
 	"github.com/rivo/uniseg"
 )
@@ -12,6 +13,12 @@ import (
 // Return an empty string to hide the footer.
 func (e *Engine) SetFooter(provider func(line []rune, cursor int) string) {
 	e.footer = provider
+}
+
+// SetFooterStyle sets the footer's SGR parameters, such as "36" for cyan.
+// An empty string uses the terminal's default text style.
+func (e *Engine) SetFooterStyle(style string) {
+	e.footerStyle = style
 }
 
 func (e *Engine) renderFooter() {
@@ -24,7 +31,11 @@ func (e *Engine) renderFooter() {
 	}
 	text := e.footer(*e.line, e.cursor.Pos())
 	if text != "" {
-		e.writeFooter(height, fitFooter(text, width-1))
+		text = fitFooter(text, width-1)
+		if e.footerStyle != "" {
+			text = color.Fmt(e.footerStyle) + text + color.Reset
+		}
+		e.writeFooter(height, text)
 		e.footerRow = height
 	}
 }
